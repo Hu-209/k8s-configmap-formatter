@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConfigMap 格式处理工具</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ConfigMap 格式处理工具</h1>
+  <p class="sub">YAML 格式化 · Kubernetes <span id="k8sVer">v1.29</span> Schema 校验 · 本地运行，数据不出服务器</p>
+</header>
+
+<div class="toolbar">
+  <button id="btnFormat" class="primary">格式化</button>
+  <button id="btnValidate" class="primary">K8s 校验</button>
+  <button id="btnBoth">格式化 + 校验</button>
+  <span class="sep"></span>
+  <label>缩进
+    <select id="optIndent">
+      <option value="auto" selected>保持原缩进</option>
+      <option value="2">2 空格</option>
+      <option value="3">3 空格</option>
+      <option value="4">4 空格</option>
+      <option value="5">5 空格</option>
+      <option value="6">6 空格</option>
+      <option value="7">7 空格</option>
+      <option value="8">8 空格</option>
+    </select>
+  </label>
+  <label title="校验时禁止出现 schema 之外的字段（可发现拼错的字段名）">
+    <input type="checkbox" id="optStrict" checked> 严格模式
+  </label>
+  <label title="重新格式化 ConfigMap data 里内嵌的 JSON/YAML 配置文本">
+    <input type="checkbox" id="optEmbedded" checked> 格式化内嵌配置
+  </label>
+  <label title="顶层字段按 apiVersion / kind / metadata 顺序提前">
+    <input type="checkbox" id="optSort"> 顶层字段排序
+  </label>
+  <span class="sep"></span>
+  <button id="btnCopy">复制输出</button>
+  <button id="btnDownload">下载</button>
+  <button id="btnSample">示例</button>
+  <button id="btnClear">清空</button>
+</div>
+
+<main>
+  <section class="pane">
+    <div class="pane-title">输入 YAML（支持多文档，用 --- 分隔）<span id="liveCheck" class="live-check"></span></div>
+    <textarea id="input" spellcheck="false" placeholder="在此粘贴 YAML …"></textarea>
+  </section>
+  <section class="pane">
+    <div class="pane-title">输出</div>
+    <textarea id="output" spellcheck="false" readonly placeholder="格式化结果显示在这里"></textarea>
+  </section>
+</main>
+
+<div id="status" class="status"></div>
+<div id="messages" class="messages"></div>
+
+<footer>
+  Schema 来源：yannh/kubernetes-json-schema（v1.29.0-standalone-strict）· 校验全部在本地完成 · 版本 v<span id="appVer">1.0.0</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

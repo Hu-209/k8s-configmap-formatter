@@ -1,0 +1,6 @@
+.git
+__pycache__
+*.pyc
+*.md
+docker-compose.yml
+schema-staging

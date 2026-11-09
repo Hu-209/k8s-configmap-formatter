@@ -1,0 +1,20 @@
+# K8s schema（约 47MB / 1000 个文件，不进仓库）
+# 用 `python download_schemas.py` 一键补全
+configmap-web/schemas/
+
+# 打包产物
+*.tar.gz
+*.tgz
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# 系统 / IDE
+.DS_Store
+.idea/
+.vscode/
+Thumbs.db

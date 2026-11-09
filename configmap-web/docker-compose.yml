@@ -1,0 +1,8 @@
+services:
+  configmap-tool:
+    build: .
+    image: configmap-format-tool:1.0.0
+    container_name: configmap-format-tool
+    ports:
+      - "8100:8100"
+    restart: unless-stopped

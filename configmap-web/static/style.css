@@ -17,8 +17,6 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-  display: flex;
-  flex-direction: column;
   height: 100vh;
   overflow: hidden;
 }
@@ -142,3 +140,97 @@ footer {
 @media (max-width: 800px) {
   main { flex-direction: column; }
 }
+
+
+
+/* ---------- v1.6.0 侧栏布局 ---------- */
+.layout { display: flex; height: 100vh; }
+.sidebar { width: 210px; flex-shrink: 0; background: var(--bg-panel); border-right: 1px solid var(--border);
+           display: flex; flex-direction: column; transition: width .15s; }
+.brand { padding: 14px 14px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
+.brand-title { font-size: 16px; font-weight: 600; }
+.brand-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+nav { flex: 1; padding: 8px 6px; overflow: auto; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 8px; border-radius: 6px; cursor: pointer;
+            color: var(--text-dim); margin-bottom: 4px; border-left: 3px solid transparent; user-select: none; }
+.nav-item:hover { background: var(--bg-input); color: var(--text); }
+.nav-item.active { background: var(--bg-input); color: var(--text); border-left-color: var(--accent); }
+.nav-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 6px; background: var(--border); color: var(--text);
+           display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+.nav-item.active .nav-ico { background: var(--accent); color: #fff; }
+.nav-txt { display: flex; flex-direction: column; font-size: 13px; white-space: nowrap; overflow: hidden; }
+.nav-txt small { font-size: 11px; color: var(--text-dim); }
+.collapse { margin: 8px; padding: 4px; }
+.sidebar.mini { width: 56px; }
+.sidebar.mini .nav-txt, .sidebar.mini .brand-sub { display: none; }
+.sidebar.mini .brand-title { font-size: 12px; }
+
+.content { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100vh; }
+.modbar { padding: 10px 16px 8px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.mod-head { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.mod-title { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.mod-desc { font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mod-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; }
+label.inline { color: var(--text-dim); display: flex; align-items: center; gap: 4px; cursor: pointer; }
+label.inline input[type=text], label.inline input:not([type]) { background: var(--bg-input); color: var(--text);
+  border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px; }
+
+main { flex: 1; min-height: 160px; padding: 10px 16px; }
+.pane-title { display: flex; align-items: center; gap: 6px; }
+.pane-actions { margin-left: auto; }
+.ta-wrap { position: relative; flex: 1; display: flex; min-height: 0; background: var(--bg-input); }
+.ta-wrap textarea { flex: 1; position: relative; z-index: 1; background: transparent !important; }
+.hl { position: absolute; left: 0; right: 0; height: 0; background: rgba(229, 180, 85, 0.28);
+      border-left: 3px solid var(--warn); pointer-events: none; z-index: 0; display: none; }
+
+.result { flex-shrink: 0; border-top: 1px solid var(--border); background: var(--bg); }
+.result-head { display: flex; align-items: center; padding: 0 16px; cursor: pointer; min-height: 30px; }
+.result-head .status { flex: 1; padding: 6px 0; min-height: 0; }
+.result-toggle { font-size: 12px; color: var(--text-dim); }
+.messages { max-height: 26vh; padding: 0 16px 8px; }
+.result.folded .messages { display: none; }
+.msg.info { border-left-color: var(--text-dim); }
+
+@media (max-width: 900px) {
+  .sidebar { width: 56px; }
+  .sidebar .nav-txt, .sidebar .brand-sub { display: none; }
+  .sidebar .brand-title { font-size: 12px; }
+  main { flex-direction: row; }
+  .mod-desc { display: none; }
+}
+@media (max-height: 650px) {
+  .messages { max-height: 18vh; }
+  .modbar { padding: 6px 12px; }
+  .mod-actions { margin-top: 4px; }
+}
+
+/* ---------- v1.7.0 行号 + 语法高亮 ---------- */
+.ta-wrap { display: flex; }
+.gutter { flex-shrink: 0; min-width: 44px; padding: 12px 8px 12px 6px; text-align: right; color: #55617a;
+          background: var(--bg-panel); border-right: 1px solid var(--border); overflow: hidden; user-select: none;
+          font-family: Consolas, "JetBrains Mono", "Courier New", monospace; font-size: 13px; line-height: 1.55; white-space: pre; }
+.gutter .ln { display: block; cursor: pointer; }
+.gutter .ln:hover { color: var(--text); }
+.gutter .ln.mark-err { color: var(--err); font-weight: 700; }
+.gutter .ln.mark-warn { color: var(--warn); font-weight: 700; }
+.gutter .ln.cur { color: var(--text); }
+.code { position: relative; flex: 1; min-width: 0; display: flex; }
+.code textarea { flex: 1; position: relative; z-index: 2; background: transparent !important;
+                 color: transparent; caret-color: var(--text); }
+.code textarea::selection { background: rgba(79, 140, 255, 0.35); color: transparent; }
+.code textarea::placeholder { color: var(--text-dim); }
+.syn, .code .hl { position: absolute; inset: 0; pointer-events: none; }
+.syn { z-index: 1; margin: 0; padding: 12px; overflow: hidden; white-space: pre; color: var(--text);
+       font-family: Consolas, "JetBrains Mono", "Courier New", monospace; font-size: 13px; line-height: 1.55; }
+.syn .inner { display: block; }
+.code .hl { z-index: 0; bottom: auto; right: 0; }
+.syn .k { color: #7cc4ff; }
+.syn .s { color: #a5d6a7; }
+.syn .n { color: #f5b971; }
+.syn .b { color: #d39bff; }
+.syn .c { color: #6b7894; font-style: italic; }
+.syn .p { color: #8b96ad; }
+.syn .d { color: #ff7ab2; font-weight: 700; }
+.syn .t { color: #ffd479; }
+.syn .eline { background: rgba(240, 97, 109, 0.16); display: inline-block; min-width: 100%; }
+.syn .wline { background: rgba(229, 180, 85, 0.12); display: inline-block; min-width: 100%; }

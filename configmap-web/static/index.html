@@ -3,66 +3,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ConfigMap 格式处理工具</title>
+<title>K8s 配置校验修复工具</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>ConfigMap 格式处理工具</h1>
-  <p class="sub">YAML 格式化 · Kubernetes <span id="k8sVer">v1.29</span> Schema 校验 · 本地运行，数据不出服务器</p>
-</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-title">K8s 配置工具</div>
+      <div class="brand-sub">K8s <span id="k8sVer">v1.29</span> · v<span id="appVer">1.9.0</span></div>
+    </div>
+    <nav>
+      <a class="nav-item active" data-mod="configmap"><span class="nav-ico">CM</span><span class="nav-txt">ConfigMap 修复<small>data 内容 / 配置文件</small></span></a>
+      <a class="nav-item" data-mod="deploy"><span class="nav-ico">DP</span><span class="nav-txt">Deployment + Service<small>工作负载与服务</small></span></a>
+      <a class="nav-item" data-mod="k8s"><span class="nav-ico">YA</span><span class="nav-txt">其他 YAML 文件校验<small>格式化 / 语法校验</small></span></a>
+    </nav>
+    <button class="collapse" id="btnCollapse" title="收起 / 展开侧栏">&laquo;</button>
+  </aside>
 
-<div class="toolbar">
-  <button id="btnFormat" class="primary">格式化</button>
-  <button id="btnValidate" class="primary">K8s 校验</button>
-  <button id="btnBoth">格式化 + 校验</button>
-  <span class="sep"></span>
-  <label>缩进
-    <select id="optIndent">
-      <option value="auto" selected>保持原缩进</option>
-      <option value="2">2 空格</option>
-      <option value="3">3 空格</option>
-      <option value="4">4 空格</option>
-      <option value="5">5 空格</option>
-      <option value="6">6 空格</option>
-      <option value="7">7 空格</option>
-      <option value="8">8 空格</option>
-    </select>
-  </label>
-  <label title="校验时禁止出现 schema 之外的字段（可发现拼错的字段名）">
-    <input type="checkbox" id="optStrict" checked> 严格模式
-  </label>
-  <label title="重新格式化 ConfigMap data 里内嵌的 JSON/YAML 配置文本">
-    <input type="checkbox" id="optEmbedded" checked> 格式化内嵌配置
-  </label>
-  <label title="顶层字段按 apiVersion / kind / metadata 顺序提前">
-    <input type="checkbox" id="optSort"> 顶层字段排序
-  </label>
-  <span class="sep"></span>
-  <button id="btnCopy">复制输出</button>
-  <button id="btnDownload">下载</button>
-  <button id="btnSample">示例</button>
-  <button id="btnClear">清空</button>
+  <div class="content">
+    <div class="modbar">
+      <!-- ConfigMap 模块 -->
+      <div class="mod" data-mod="configmap">
+        <div class="mod-head">
+          <span class="mod-title">ConfigMap 修复</span>
+          <span class="mod-desc" title="扁平环境变量（KEY: 值）：补 data:、值转字符串、KEY=值 改 KEY: &quot;值&quot;；有层级的配置文件（run: 下有子键）：整体放进 data.键名: | 保留层级">粘贴开发给的 data 内容：扁平 KEY: 值 逐键转字符串；有层级的配置文件整体放进 data.键名: |</span>
+        </div>
+        <div class="mod-actions">
+          <button id="btnData" class="primary">校验 / 修复</button>
+          <button id="btnClean" title="只清理复制带来的脏字符：Markdown 转义 \# \_、全角空格、Tab、隔行空行、整体多余缩进">清洗粘贴内容</button>
+          <label class="inline" title="仅对有层级的配置文件生效，需与程序读取的文件名一致">配置文件键名 <input id="fileKey" value="config.yaml" size="14"></label>
+        </div>
+      </div>
+      <!-- Deployment 模块 -->
+      <div class="mod" data-mod="deploy" hidden>
+        <div class="mod-head">
+          <span class="mod-title">Deployment + Service</span>
+          <span class="mod-desc" title="自动修复：旧 apiVersion、缺 selector、labels 不匹配、env 映射/非字符串、端口与副本数字符串、内存单位、大小写；Service：type 大小写、端口字符串、nodePort 范围、多端口 name；交叉检查 selector 能否选中 Pod、targetPort 是否对应 containerPort；最后做 schema 校验">可写在同一文件用 --- 分隔；自动修复常见错误，并交叉检查 Service 与 Pod 的 selector、端口是否对应（鼠标悬停看详情）</span>
+        </div>
+        <div class="mod-actions">
+          <button id="btnDeploy" class="primary">校验 / 修复</button>
+        </div>
+      </div>
+      <!-- 其他 YAML 文件校验模块 -->
+      <div class="mod" data-mod="k8s" hidden>
+        <div class="mod-head">
+          <span class="mod-title">其他 YAML 文件校验</span>
+        </div>
+        <div class="mod-actions">
+          <button id="btnFormat">格式化</button>
+          <button id="btnBoth" class="primary">格式化 + 语法校验</button>
+          <span class="sep"></span>
+          <label class="inline">缩进
+            <select id="optIndent">
+              <option value="auto" selected>保持原缩进</option>
+              <option value="2">2 空格</option><option value="3">3 空格</option><option value="4">4 空格</option>
+              <option value="5">5 空格</option><option value="6">6 空格</option><option value="7">7 空格</option><option value="8">8 空格</option>
+            </select>
+          </label>
+          <input type="checkbox" id="optStrict" checked hidden>
+          <input type="checkbox" id="optEmbedded" hidden>
+          <input type="checkbox" id="optSort" hidden>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="pane">
+        <div class="pane-title">
+          <span>输入（原配置）</span><span id="liveCheck" class="live-check"></span>
+          <span class="pane-actions"><button class="mini" id="btnSample">示例</button><button class="mini" id="btnClear">清空</button></span>
+        </div>
+        <div class="ta-wrap"><div class="gutter" id="gutInput"></div><div class="code"><pre class="syn" id="synInput"></pre><div class="hl" id="hlInput"></div><textarea id="input" spellcheck="false" placeholder="在此粘贴内容 …"></textarea></div></div>
+      </section>
+      <section class="pane">
+        <div class="pane-title">
+          <span>输出（修复 / 格式化结果）</span>
+          <span class="pane-actions"><button class="mini" id="btnCopy">复制输出</button><button class="mini" id="btnDownload">下载</button></span>
+        </div>
+        <div class="ta-wrap"><div class="gutter" id="gutOutput"></div><div class="code"><pre class="syn" id="synOutput"></pre><div class="hl" id="hlOutput"></div><textarea id="output" spellcheck="false" readonly placeholder="结果显示在这里"></textarea></div></div>
+      </section>
+    </main>
+
+    <div class="result" id="resultBox">
+      <div class="result-head" id="resultHead" title="点击展开 / 收起">
+        <span id="status" class="status"></span>
+        <span class="result-toggle" id="resultToggle">收起</span>
+      </div>
+      <div id="messages" class="messages"></div>
+    </div>
+  </div>
 </div>
-
-<main>
-  <section class="pane">
-    <div class="pane-title">输入 YAML（支持多文档，用 --- 分隔）<span id="liveCheck" class="live-check"></span></div>
-    <textarea id="input" spellcheck="false" placeholder="在此粘贴 YAML …"></textarea>
-  </section>
-  <section class="pane">
-    <div class="pane-title">输出</div>
-    <textarea id="output" spellcheck="false" readonly placeholder="格式化结果显示在这里"></textarea>
-  </section>
-</main>
-
-<div id="status" class="status"></div>
-<div id="messages" class="messages"></div>
-
-<footer>
-  Schema 来源：yannh/kubernetes-json-schema（v1.29.0-standalone-strict）· 校验全部在本地完成 · 版本 v<span id="appVer">1.0.0</span>
-</footer>
-
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-# ConfigMap 格式处理工具
+# K8s 配置校验修复工具（k8s-configmap-formatter）
 
-把 K8s ConfigMap YAML 的 **格式化 + 校验 + 修复** 做成一个网页工具，粘贴即用。
+把 K8s ConfigMap / Deployment / Service YAML 的 **格式化 + 校验 + 修复** 做成一个网页工具，粘贴即用。
 
 起因很具体：ConfigMap 的 `data` 下所有值必须是字符串，YAML 里没加引号的纯数字会被解析成 number，
 经 Zadig 转 JSON 后反序列化到 Go 的 `string` 字段直接报 400：
@@ -11,16 +11,20 @@
 
 这个工具就是在提交前把这类问题挡住。
 
-## 功能
+## 功能（v1.9.0）
 
-| 功能 | 说明 |
+左侧导航分三个模块，点哪个用哪个：
+
+| 模块 | 说明 |
 |---|---|
-| YAML 格式化 | 默认保持原文缩进（自动推断宽度），也可手选 2~8 空格 |
-| 粘贴即校验 | 语法检查（错误带行号）+ 对照 K8s v1.29 schema 校验，结果实时显示 |
-| 内嵌配置格式化 | ConfigMap `data` 里嵌入的 YAML/JSON 片段单独格式化，保留注释与原缩进 |
-| 错误定位 | 每条校验错误带「定位」按钮，跳到输入框对应行并选中 |
-| 可决策修复 | 能安全自动修复的错误（类型写错、多余未知字段）逐条「修复」，也可一键修复全部 |
-| 服务健康检查 | `GET /api/healthz` 返回 `{"ok": true, "k8sVersion": "v1.29", "schemaFiles": 1000}` |
+| ConfigMap 修复 | 粘贴开发给的 data 内容（可无 `data:`、无缩进）：扁平 `KEY: 值` 自动补 `data:`、缩进、值全部转字符串、`KEY=值` 改 `KEY: "值"`；有层级的配置文件整体放进 `data.<键名>: \|` 保留层级；附带粘贴清洗（Markdown 转义、全角空格、Tab、隔行空行） |
+| Deployment + Service | 同一文件 `---` 分隔；修复旧 apiVersion、缺 selector、labels 不匹配、env 映射/非字符串、端口与副本数字符串、内存单位、大小写；Service 检查 type、nodePort 范围、多端口 name；交叉检查 selector 能否选中 Pod、targetPort 是否对应 containerPort；最后 K8s v1.29 schema 校验 |
+| 其他 YAML 文件校验 | 普通 YAML 格式化 + 语法校验（Tab 缩进、冒号/引号、重复键、行尾空格） |
+
+通用能力：
+- 发布平台占位符 `$Service$`、`{{.xxxPort}}`、`${VAR}` 按变量处理，原样保留不加引号
+- 输入/输出带行号与语法高亮，问题行标红/标黄，「定位」左右同步跳转
+- `GET /api/healthz` 返回版本号与 schema 文件数
 
 ## 快速开始
 
@@ -56,7 +60,7 @@ docker compose up -d --build
 ```
 .
 ├── configmap-web/           # Web 工具本体
-│   ├── app.py               # Flask 后端：格式化 / 校验 / 修复 / 定位
+│   ├── app.py               # Flask 后端：ConfigMap data 修复 / Deployment+Service 修复 / 语法校验 / 格式化
 │   ├── static/              # 前端（原生 JS，无构建步骤）
 │   ├── download_schemas.py  # K8s schema 下载脚本（免参数自动拉清单）
 │   ├── Dockerfile

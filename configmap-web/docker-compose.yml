@@ -1,7 +1,7 @@
 services:
   configmap-tool:
     build: .
-    image: configmap-format-tool:1.0.0
+    image: configmap-format-tool:1.9.0
     container_name: configmap-format-tool
     ports:
       - "8100:8100"
